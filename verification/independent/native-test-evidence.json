@@ -1,0 +1,14 @@
+{
+  "observations": [
+    {
+      "line": 206,
+      "output_sha256": "4f54a8ac9ce50c55af0f2f7040aec077a21131610900afb6aa634d1f98527d9f",
+      "full_suite_passed": 451
+    },
+    {
+      "line": 253,
+      "output_sha256": "1746a458007a2e6adc08d88d42eb2f3b30ea47018eda5d5c5a93c9d35556a2e9",
+      "full_suite_passed": 451
+    }
+  ]
+}

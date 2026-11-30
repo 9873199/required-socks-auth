@@ -1,0 +1,11 @@
+{
+  "reviewer": "Codex (AI-assisted)",
+  "score": 5,
+  "positive_evidence": [
+    "Native full suite: 451 passed, independently confirmed in stdout.",
+    "22 added model tests independently rerun outside service-starting conftest.",
+    "79 independent sync/async wire, malformed reply, no-CONNECT, caller ownership, UTF8 and pre-TCP checks pass.",
+    "All 8 public backend configurations pass require_auth into their handshake factory."
+  ],
+  "scope": "No live proxy accounts or remote services. Backend matrix stops at captured handshake factory; wire semantics separately exercised on actual common sync/async connectors."
+}

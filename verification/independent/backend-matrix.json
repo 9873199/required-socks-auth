@@ -1,0 +1,38 @@
+{
+  "checks": [
+    {
+      "backend": "python_socks.sync",
+      "handshake_factory_received_require_auth": true
+    },
+    {
+      "backend": "python_socks.sync.v2",
+      "handshake_factory_received_require_auth": true
+    },
+    {
+      "backend": "python_socks.async_.asyncio",
+      "handshake_factory_received_require_auth": true
+    },
+    {
+      "backend": "python_socks.async_.asyncio.v2",
+      "handshake_factory_received_require_auth": true
+    },
+    {
+      "backend": "python_socks.async_.trio",
+      "handshake_factory_received_require_auth": true
+    },
+    {
+      "backend": "python_socks.async_.trio.v2",
+      "handshake_factory_received_require_auth": true
+    },
+    {
+      "backend": "python_socks.async_.anyio",
+      "handshake_factory_received_require_auth": true
+    },
+    {
+      "backend": "python_socks.async_.anyio.v2",
+      "handshake_factory_received_require_auth": true
+    }
+  ],
+  "passed": 8,
+  "network_opened": false
+}

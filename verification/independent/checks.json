@@ -1,0 +1,481 @@
+{
+  "passed": 79,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "sync accepted authenticated flow",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "sync only auth offered",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "sync auth precedes CONNECT",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "sync caller stream retained",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync rejects 0500",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "sync no CONNECT 0500",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync failure preserves caller stream 0500",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync rejects 0501",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "sync no CONNECT 0501",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync failure preserves caller stream 0501",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync rejects 05ff",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "sync no CONNECT 05ff",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync failure preserves caller stream 05ff",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync rejects 0402",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "sync no CONNECT 0402",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync failure preserves caller stream 0402",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync rejects 0563",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "sync no CONNECT 0563",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync failure preserves caller stream 0563",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync rejects 05020101",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "sync no CONNECT 05020101",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync failure preserves caller stream 05020101",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync rejects 05020200",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "sync no CONNECT 05020200",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync failure preserves caller stream 05020200",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync rejects 050201",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "sync no CONNECT 050201",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync failure preserves caller stream 050201",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync rejects 05",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "sync no CONNECT 05",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "sync failure preserves caller stream 05",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async accepted authenticated flow",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "async only auth offered",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "async auth precedes CONNECT",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "async caller stream retained",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async rejects 0500",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "async no CONNECT 0500",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async failure preserves caller stream 0500",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async rejects 0501",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "async no CONNECT 0501",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async failure preserves caller stream 0501",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async rejects 05ff",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "async no CONNECT 05ff",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async failure preserves caller stream 05ff",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async rejects 0402",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "async no CONNECT 0402",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async failure preserves caller stream 0402",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async rejects 0563",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "async no CONNECT 0563",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async failure preserves caller stream 0563",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async rejects 05020101",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "async no CONNECT 05020101",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async failure preserves caller stream 05020101",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async rejects 05020200",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "async no CONNECT 05020200",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async failure preserves caller stream 05020200",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async rejects 050201",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "async no CONNECT 050201",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async failure preserves caller stream 050201",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async rejects 05",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "async no CONNECT 05",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "async failure preserves caller stream 05",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "optional fallback remains usable",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "255 UTF8 bytes allowed",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "UTF8 wire length is bytes",
+      "actual": 255,
+      "expected": 255,
+      "passed": true
+    },
+    {
+      "name": "bad credentials fail before TCP",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "configuration error typed",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "bad credentials fail before TCP",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "configuration error typed",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "bad credentials fail before TCP",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "configuration error typed",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "bad credentials fail before TCP",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "configuration error typed",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "bad credentials fail before TCP",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "configuration error typed",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "bad credentials fail before TCP",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "configuration error typed",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "auth repr hides password",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    },
+    {
+      "name": "offer repr hides password",
+      "actual": false,
+      "expected": false,
+      "passed": true
+    }
+  ],
+  "network_accessed": false
+}
