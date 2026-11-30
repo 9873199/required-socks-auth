@@ -15,6 +15,7 @@ class Socks5SyncConnector(SyncConnector):
         password: str | None,
         rdns: bool | None,  # noqa: FBT001
         resolver: SyncResolver,
+        require_auth: bool = False,  # noqa: FBT001, FBT002
     ) -> None:
         if rdns is None:
             rdns = True
@@ -23,6 +24,7 @@ class Socks5SyncConnector(SyncConnector):
         self._password = password
         self._rdns = rdns
         self._resolver = resolver
+        self._require_auth = require_auth
 
     def connect(
         self,
@@ -30,12 +32,16 @@ class Socks5SyncConnector(SyncConnector):
         host: str,
         port: int,
     ) -> socks5.ConnectReply:
+        if self._require_auth:
+            socks5.validate_credentials(self._username, self._password)
+
         conn = socks5.Connection()
 
         # Auth methods
         request = socks5.AuthMethodsRequest(
             username=self._username,
             password=self._password,
+            require_auth=self._require_auth,
         )
         data = conn.send(request)
         stream.write(data)

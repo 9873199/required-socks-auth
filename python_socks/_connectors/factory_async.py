@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from .._abc import AsyncResolver
+from .._protocols import socks5
 from .._types import ProxyType
 from .abc import AsyncConnector
 from .http_async import HttpAsyncConnector
@@ -14,6 +15,7 @@ def create_connector(
     password: str | None,
     rdns: bool | None,  # noqa: FBT001
     resolver: AsyncResolver,
+    require_auth: bool = False,  # noqa: FBT001, FBT002
 ) -> AsyncConnector:
     if proxy_type == ProxyType.SOCKS4:
         return Socks4AsyncConnector(
@@ -23,11 +25,15 @@ def create_connector(
         )
 
     if proxy_type == ProxyType.SOCKS5:
+        if require_auth:
+            socks5.validate_credentials(username, password)
+
         return Socks5AsyncConnector(
             username=username,
             password=password,
             rdns=rdns,
             resolver=resolver,
+            require_auth=require_auth,
         )
 
     if proxy_type == ProxyType.HTTP:

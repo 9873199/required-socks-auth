@@ -44,6 +44,11 @@ pip install python-socks[anyio]
 
 ## Simple usage
 We are making secure HTTP GET request via SOCKS5 proxy
+
+By default, SOCKS5 proxies may choose `NO_AUTH` even when credentials are
+configured. Pass `require_auth=True` to offer only username/password
+authentication; the connection then fails if the proxy selects any other
+method.
  
 #### Sync
 ```python

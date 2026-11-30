@@ -8,11 +8,13 @@ from dataclasses import dataclass, field
 from functools import singledispatchmethod
 from typing import Union, final
 
+from .._errors import ProxyConfigError
 from .._helpers import is_ip_address
 from .errors import ReplyError
 
 RSV = NULL = AUTH_GRANTED = 0x00
 SOCKS_VER = 0x05
+MAX_CREDENTIAL_BYTES = 0xFF
 
 
 class AuthMethod(enum.IntEnum):
@@ -68,19 +70,66 @@ ReplyMessages = {
 }
 
 
+def _encode_credential(value: str, field_name: str) -> bytes:
+    try:
+        encoded = value.encode("utf-8")
+    except (AttributeError, UnicodeEncodeError):
+        raise ProxyConfigError(
+            f"SOCKS5 {field_name} must be a valid UTF-8 string"
+        ) from None
+
+    if not encoded:
+        raise ProxyConfigError(f"SOCKS5 {field_name} must not be empty")
+
+    if len(encoded) > MAX_CREDENTIAL_BYTES:
+        raise ProxyConfigError(
+            f"SOCKS5 {field_name} must be at most "
+            f"{MAX_CREDENTIAL_BYTES} bytes when encoded as UTF-8"
+        )
+
+    return encoded
+
+
+def validate_credentials(username: str | None, password: str | None) -> None:
+    missing = [
+        name
+        for name, value in (("username", username), ("password", password))
+        if not value
+    ]
+
+    if missing:
+        raise ProxyConfigError(
+            "SOCKS5 authentication requires " + " and ".join(missing)
+        )
+
+    assert username is not None
+    assert password is not None
+    _encode_credential(username, "username")
+    _encode_credential(password, "password")
+
+
 @dataclass
 class AuthMethodsRequest:
     username: str | None
-    password: str | None
+    password: str | None = field(repr=False)
+    require_auth: bool = False
     methods: bytearray = field(init=False)
 
     def __post_init__(self) -> None:
-        methods = bytearray([AuthMethod.ANONYMOUS])
+        if self.require_auth:
+            validate_credentials(self.username, self.password)
+            self.methods = bytearray([AuthMethod.USERNAME_PASSWORD])
+            return
 
         if self.username and self.password:
-            methods.append(AuthMethod.USERNAME_PASSWORD)
+            _encode_credential(self.username, "username")
+            _encode_credential(self.password, "password")
+            self.methods = bytearray(
+                [AuthMethod.ANONYMOUS, AuthMethod.USERNAME_PASSWORD]
+            )
+            return
 
-        self.methods = methods
+        self.methods = bytearray([AuthMethod.ANONYMOUS])
 
     def dumps(self) -> bytes:
         return bytes([SOCKS_VER, len(self.methods)]) + self.methods
@@ -95,6 +144,11 @@ class AuthMethodReply:
 
     def validate(self, request: AuthMethodsRequest) -> None:
         if self.method not in request.methods:  # pragma: no cover
+            if request.require_auth:
+                raise ReplyError(
+                    "SOCKS5 proxy did not select the required "
+                    "username/password authentication method"
+                )
             raise ReplyError(f"Unexpected SOCKS authentication method: {self.method}")
 
     @classmethod
@@ -122,15 +176,21 @@ class AuthRequest:
     VER = 0x01
 
     username: str
-    password: str
+    password: str = field(repr=False)
+    _username_bytes: bytes = field(init=False, repr=False)
+    _password_bytes: bytes = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        self._username_bytes = _encode_credential(self.username, "username")
+        self._password_bytes = _encode_credential(self.password, "password")
 
     def dumps(self) -> bytes:
         data = bytearray()
         data.append(self.VER)
-        data.append(len(self.username))
-        data += self.username.encode("ascii")
-        data.append(len(self.password))
-        data += self.password.encode("ascii")
+        data.append(len(self._username_bytes))
+        data += self._username_bytes
+        data.append(len(self._password_bytes))
+        data += self._password_bytes
         return bytes(data)
 
 

@@ -23,7 +23,7 @@ DEFAULT_TIMEOUT = 60
 
 
 class AnyioProxy:
-    def __init__(
+    def __init__(  # noqa: PLR0913, PLR0917
         self,
         proxy_type: ProxyType,
         host: str,
@@ -33,6 +33,7 @@ class AnyioProxy:
         rdns: bool | None = None,  # noqa: FBT001
         proxy_ssl: ssl.SSLContext | None = None,
         forward: AnyioProxy | None = None,
+        require_auth: bool = False,  # noqa: FBT001, FBT002
     ) -> None:
         self._proxy_type = proxy_type
         self._proxy_host = host
@@ -43,6 +44,7 @@ class AnyioProxy:
 
         self._proxy_ssl = proxy_ssl
         self._forward = forward
+        self._require_auth = require_auth
 
         self._resolver = Resolver()
 
@@ -75,6 +77,15 @@ class AnyioProxy:
         dest_ssl: ssl.SSLContext | None = None,
         **kwargs: Any,
     ) -> AnyioSocketStream:
+        connector = create_connector(
+            proxy_type=self._proxy_type,
+            username=self._username,
+            password=self._password,
+            rdns=self._rdns,
+            resolver=self._resolver,
+            require_auth=self._require_auth,
+        )
+
         if self._forward is None:
             try:
                 stream = await connect_tcp(
@@ -102,13 +113,6 @@ class AnyioProxy:
                     ssl_context=self._proxy_ssl,
                 )
 
-            connector = create_connector(
-                proxy_type=self._proxy_type,
-                username=self._username,
-                password=self._password,
-                rdns=self._rdns,
-                resolver=self._resolver,
-            )
             await connector.connect(
                 stream=stream,
                 host=dest_host,

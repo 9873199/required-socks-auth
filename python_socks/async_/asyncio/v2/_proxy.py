@@ -41,6 +41,7 @@ class AsyncioProxy:
         proxy_ssl: ssl.SSLContext | None = None,
         forward: AsyncioProxy | None = None,
         loop: asyncio.AbstractEventLoop | None = None,
+        require_auth: bool = False,  # noqa: FBT001, FBT002
     ) -> None:
         if loop is not None:  # pragma: no cover
             warnings.warn(
@@ -64,6 +65,7 @@ class AsyncioProxy:
 
         self._proxy_ssl = proxy_ssl
         self._forward = forward
+        self._require_auth = require_auth
 
         self._resolver = Resolver(loop=loop)
 
@@ -97,6 +99,15 @@ class AsyncioProxy:
         dest_ssl: ssl.SSLContext | None = None,
         local_addr: tuple[str, int] | None = None,
     ) -> AsyncioSocketStream:
+        connector = create_connector(
+            proxy_type=self._proxy_type,
+            username=self._username,
+            password=self._password,
+            rdns=self._rdns,
+            resolver=self._resolver,
+            require_auth=self._require_auth,
+        )
+
         if self._forward is None:
             try:
                 stream = await connect_tcp(
@@ -123,14 +134,6 @@ class AsyncioProxy:
                     hostname=self._proxy_host,
                     ssl_context=self._proxy_ssl,
                 )
-
-            connector = create_connector(
-                proxy_type=self._proxy_type,
-                username=self._username,
-                password=self._password,
-                rdns=self._rdns,
-                resolver=self._resolver,
-            )
 
             await connector.connect(
                 stream=stream,

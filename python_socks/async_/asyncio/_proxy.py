@@ -28,7 +28,7 @@ DEFAULT_TIMEOUT = 60
 
 
 class AsyncioProxy:
-    def __init__(
+    def __init__(  # noqa: PLR0913, PLR0917
         self,
         proxy_type: ProxyType,
         host: str,
@@ -38,6 +38,7 @@ class AsyncioProxy:
         rdns: bool | None = None,  # noqa: FBT001
         forward: AsyncioProxy | None = None,
         loop: asyncio.AbstractEventLoop | None = None,
+        require_auth: bool = False,  # noqa: FBT001, FBT002
     ) -> None:
         if loop is None:
             loop = asyncio.get_event_loop()
@@ -51,6 +52,7 @@ class AsyncioProxy:
         self._username = username
         self._rdns = rdns
         self._forward = forward
+        self._require_auth = require_auth
 
         self._resolver = Resolver(loop=loop)
 
@@ -82,6 +84,15 @@ class AsyncioProxy:
         dest_port: int,
         local_addr: tuple[str, int] | None = None,
     ) -> socket.socket:
+        connector = create_connector(
+            proxy_type=self._proxy_type,
+            username=self._username,
+            password=self._password,
+            rdns=self._rdns,
+            resolver=self._resolver,
+            require_auth=self._require_auth,
+        )
+
         if self._forward is not None:
             sock = await self._forward.connect(
                 dest_host=self._proxy_host,
@@ -106,13 +117,6 @@ class AsyncioProxy:
         stream = AsyncioSocketStream(sock=sock, loop=self._loop)
 
         try:
-            connector = create_connector(
-                proxy_type=self._proxy_type,
-                username=self._username,
-                password=self._password,
-                rdns=self._rdns,
-                resolver=self._resolver,
-            )
             await connector.connect(
                 stream=stream,
                 host=dest_host,
