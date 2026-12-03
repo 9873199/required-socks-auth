@@ -15,6 +15,7 @@ class Socks5AsyncConnector(AsyncConnector):
         password: str | None,
         rdns: bool | None,  # noqa: FBT001
         resolver: AsyncResolver,
+        require_auth: bool = False,  # noqa: FBT001, FBT002
     ) -> None:
         if rdns is None:
             rdns = True
@@ -23,6 +24,7 @@ class Socks5AsyncConnector(AsyncConnector):
         self._password = password
         self._rdns = rdns
         self._resolver = resolver
+        self._require_auth = require_auth
 
     async def connect(
         self,
@@ -36,6 +38,7 @@ class Socks5AsyncConnector(AsyncConnector):
         request = socks5.AuthMethodsRequest(
             username=self._username,
             password=self._password,
+            require_auth=self._require_auth,
         )
         data = conn.send(request)
         await stream.write(data)

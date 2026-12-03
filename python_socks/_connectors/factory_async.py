@@ -14,6 +14,7 @@ def create_connector(
     password: str | None,
     rdns: bool | None,  # noqa: FBT001
     resolver: AsyncResolver,
+    require_auth: bool = False,  # noqa: FBT001, FBT002
 ) -> AsyncConnector:
     if proxy_type == ProxyType.SOCKS4:
         return Socks4AsyncConnector(
@@ -28,6 +29,7 @@ def create_connector(
             password=password,
             rdns=rdns,
             resolver=resolver,
+            require_auth=require_auth,
         )
 
     if proxy_type == ProxyType.HTTP:

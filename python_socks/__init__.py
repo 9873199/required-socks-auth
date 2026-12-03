@@ -1,4 +1,5 @@
 from ._errors import (
+    ProxyConfigurationError,
     ProxyConnectionError,
     ProxyError,
     ProxyTimeoutError,
@@ -8,6 +9,7 @@ from ._types import ProxyType
 from ._version import __title__, __version__
 
 __all__ = (
+    "ProxyConfigurationError",
     "ProxyConnectionError",
     "ProxyError",
     "ProxyTimeoutError",

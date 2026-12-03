@@ -8,11 +8,15 @@ from dataclasses import dataclass, field
 from functools import singledispatchmethod
 from typing import Union, final
 
+from .._errors import ProxyConfigurationError
 from .._helpers import is_ip_address
+from .._types import ProxyType
 from .errors import ReplyError
 
 RSV = NULL = AUTH_GRANTED = 0x00
 SOCKS_VER = 0x05
+AUTH_VERSION = 0x01
+AUTH_FIELD_MAX_LENGTH = 0xFF  # length prefix is a single octet
 
 
 class AuthMethod(enum.IntEnum):
@@ -68,19 +72,102 @@ ReplyMessages = {
 }
 
 
+def encode_auth_field(value: str, field_name: str) -> bytes:
+    """Encode a username/password field as UTF-8 and check the wire limit.
+
+    The SOCKS5 username/password sub-negotiation (RFC 1929) prefixes each
+    field with a single length octet, so the UTF-8 encoded length must not
+    exceed 255 bytes. Error messages intentionally contain only the field
+    name and byte counts, never the credential value.
+    """
+    if not isinstance(value, str):
+        raise ProxyConfigurationError(
+            f"SOCKS5 {field_name} must be a string, got {type(value).__name__}"
+        )
+
+    try:
+        encoded = value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ProxyConfigurationError(
+            f"SOCKS5 {field_name} must be encodable as UTF-8"
+        ) from None
+
+    if len(encoded) > AUTH_FIELD_MAX_LENGTH:
+        raise ProxyConfigurationError(
+            f"SOCKS5 {field_name} encoded as UTF-8 is {len(encoded)} bytes; "
+            f"the protocol limit is {AUTH_FIELD_MAX_LENGTH} bytes"
+        )
+
+    return encoded
+
+
+def validate_required_credentials(
+    username: str | None,
+    password: str | None,
+) -> None:
+    """Validate credentials for a handshake that requires authentication.
+
+    Raises ``ProxyConfigurationError`` before any network connection is made
+    when either credential is missing/empty or cannot be encoded on the wire.
+    """
+    if not username:
+        raise ProxyConfigurationError(
+            "SOCKS5 authentication is required but no username is configured"
+        )
+    if not password:
+        raise ProxyConfigurationError(
+            "SOCKS5 authentication is required but no password is configured"
+        )
+
+    encode_auth_field(username, "username")
+    encode_auth_field(password, "password")
+
+
+def validate_auth_config(
+    proxy_type: ProxyType,
+    username: str | None,
+    password: str | None,
+    require_auth: bool,  # noqa: FBT001
+) -> None:
+    """Validate the explicit-auth policy for a proxy configuration.
+
+    The strict requirement is SOCKS5-only; other proxy types ignore the flag
+    because their own authentication handshake is unrelated.
+    """
+    if require_auth and proxy_type == ProxyType.SOCKS5:
+        validate_required_credentials(username, password)
+
+
 @dataclass
 class AuthMethodsRequest:
     username: str | None
     password: str | None
+    require_auth: bool = False
     methods: bytearray = field(init=False)
 
     def __post_init__(self) -> None:
+        if self.require_auth:
+            # Strict mode: only propose username/password, so a server that
+            # picks NO_AUTH (or anything else) is rejected before CONNECT.
+            validate_required_credentials(self.username, self.password)
+            self.methods = bytearray([AuthMethod.USERNAME_PASSWORD])
+            return
+
+        # Legacy/default behaviour: offer NO AUTH first and additionally
+        # username/password when credentials were configured.
         methods = bytearray([AuthMethod.ANONYMOUS])
 
         if self.username and self.password:
             methods.append(AuthMethod.USERNAME_PASSWORD)
 
         self.methods = methods
+
+    def __repr__(self) -> str:
+        return (
+            "AuthMethodsRequest("
+            f"username=<redacted>, password=<redacted>, "
+            f"require_auth={self.require_auth}, methods={bytes(self.methods)!r})"
+        )
 
     def dumps(self) -> bytes:
         return bytes([SOCKS_VER, len(self.methods)]) + self.methods
@@ -94,6 +181,13 @@ class AuthMethodReply:
     method: AuthMethod
 
     def validate(self, request: AuthMethodsRequest) -> None:
+        if request.require_auth and self.method != AuthMethod.USERNAME_PASSWORD:
+            raise ReplyError(
+                "SOCKS5 server selected "
+                f"{self.method.name} (0x{self.method.value:02X}) but "
+                "username/password authentication is required"
+            )
+
         if self.method not in request.methods:  # pragma: no cover
             raise ReplyError(f"Unexpected SOCKS authentication method: {self.method}")
 
@@ -119,19 +213,23 @@ class AuthMethodReply:
 
 @dataclass
 class AuthRequest:
-    VER = 0x01
-
     username: str
     password: str
 
     def dumps(self) -> bytes:
         data = bytearray()
-        data.append(self.VER)
-        data.append(len(self.username))
-        data += self.username.encode("ascii")
-        data.append(len(self.password))
-        data += self.password.encode("ascii")
+        username = encode_auth_field(self.username, "username")
+        password = encode_auth_field(self.password, "password")
+
+        data.append(AUTH_VERSION)
+        data.append(len(username))
+        data += username
+        data.append(len(password))
+        data += password
         return bytes(data)
+
+    def __repr__(self) -> str:
+        return "AuthRequest(username=<redacted>, password=<redacted>)"
 
 
 @dataclass
@@ -147,7 +245,7 @@ class AuthReply:
             raise ReplyError("Malformed auth reply")
 
         ver = data[0]
-        if ver != AuthRequest.VER:  # pragma: no cover
+        if ver != AUTH_VERSION:  # pragma: no cover
             raise ReplyError("Invalid authentication response")
 
         status = data[1]

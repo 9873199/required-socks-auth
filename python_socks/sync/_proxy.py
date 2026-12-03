@@ -11,6 +11,7 @@ from .._errors import (
     ProxyTimeoutError,
 )
 from .._helpers import parse_proxy_url
+from .._protocols import socks5
 from .._protocols.errors import ReplyError
 from .._types import ProxyType
 from ._connect import connect_tcp
@@ -30,6 +31,7 @@ class SyncProxy:
         password: str | None = None,
         rdns: bool | None = None,  # noqa: FBT001
         forward: SyncProxy | None = None,
+        require_auth: bool = False,  # noqa: FBT001, FBT002
     ) -> None:
         self._proxy_type = proxy_type
         self._proxy_host = host
@@ -38,6 +40,7 @@ class SyncProxy:
         self._username = username
         self._rdns = rdns
         self._forward = forward
+        self._require_auth = require_auth
 
         self._resolver = SyncResolver()
 
@@ -50,6 +53,13 @@ class SyncProxy:
     ) -> socket.socket:
         if timeout is None:
             timeout = DEFAULT_TIMEOUT
+
+        socks5.validate_auth_config(
+            self._proxy_type,
+            self._username,
+            self._password,
+            self._require_auth,
+        )
 
         if self._forward is not None:
             sock = self._forward.connect(
@@ -82,6 +92,7 @@ class SyncProxy:
                 password=self._password,
                 rdns=self._rdns,
                 resolver=self._resolver,
+                require_auth=self._require_auth,
             )
             connector.connect(
                 stream=stream,

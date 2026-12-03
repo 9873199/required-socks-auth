@@ -206,6 +206,43 @@ async def fetch():
 anyio.run(fetch)
 ```
 
+## Requiring SOCKS5 authentication
+
+By default (`require_auth=False`), the SOCKS5 handshake keeps the historical
+optional-authentication behavior: the client proposes the `NO AUTH` method
+(`0x00`) and, when username/password are configured, also proposes
+username/password (`0x02`). The server is free to pick `NO AUTH`, in which
+case the tunnel is established without sending the configured credentials.
+
+Set `require_auth=True` when the proxy *must* authenticate the client:
+
+```python
+from python_socks.sync import Proxy
+
+proxy = Proxy.from_url(
+    "socks5://user:password@127.0.0.1:1080",
+    require_auth=True,
+)
+sock = proxy.connect(dest_host="example.com", dest_port=443)
+```
+
+In this mode the initial SOCKS5 greeting proposes **only** the
+username/password method (`0x02`). The handshake fails (before any `CONNECT`
+bytes are sent) if the server:
+
+- selects `NO AUTH` (`0x00`) or any method that was not proposed;
+- returns an unexpected protocol version or a malformed method/auth reply;
+- rejects the username/password exchange.
+
+Both credentials must be present and encode as UTF-8 within the 255-byte
+per-field protocol limit; otherwise a `ProxyConfigurationError` (a `ValueError`
+subclass) is raised before the TCP connection to the proxy is opened.
+Credential values are never included in error messages or object `repr()`
+output. The flag is accepted by every backend (`python_socks.sync.Proxy`,
+`python_socks.sync.v2.Proxy`, `python_socks.async_.asyncio[.v2].Proxy`,
+`python_socks.async_.trio[.v2].Proxy`, `python_socks.async_.anyio[.v2].Proxy`)
+and by `Proxy.from_url(..., require_auth=True)`.
+
 ## More complex example
 
 #### A urllib3 PoolManager that routes connections via the proxy

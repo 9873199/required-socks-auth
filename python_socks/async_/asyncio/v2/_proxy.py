@@ -14,6 +14,7 @@ from ...._errors import (
     ProxyTimeoutError,
 )
 from ...._helpers import parse_proxy_url
+from ...._protocols import socks5
 from ...._protocols.errors import ReplyError
 from ...._types import ProxyType
 from .._resolver import Resolver
@@ -41,6 +42,7 @@ class AsyncioProxy:
         proxy_ssl: ssl.SSLContext | None = None,
         forward: AsyncioProxy | None = None,
         loop: asyncio.AbstractEventLoop | None = None,
+        require_auth: bool = False,  # noqa: FBT001, FBT002
     ) -> None:
         if loop is not None:  # pragma: no cover
             warnings.warn(
@@ -64,6 +66,7 @@ class AsyncioProxy:
 
         self._proxy_ssl = proxy_ssl
         self._forward = forward
+        self._require_auth = require_auth
 
         self._resolver = Resolver(loop=loop)
 
@@ -77,6 +80,13 @@ class AsyncioProxy:
     ) -> AsyncioSocketStream:
         if timeout is None:
             timeout = DEFAULT_TIMEOUT
+
+        socks5.validate_auth_config(
+            self._proxy_type,
+            self._username,
+            self._password,
+            self._require_auth,
+        )
 
         local_addr = kwargs.get("local_addr")
         try:
@@ -130,6 +140,7 @@ class AsyncioProxy:
                 password=self._password,
                 rdns=self._rdns,
                 resolver=self._resolver,
+                require_auth=self._require_auth,
             )
 
             await connector.connect(

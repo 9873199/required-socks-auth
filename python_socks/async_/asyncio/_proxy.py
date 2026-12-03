@@ -13,6 +13,7 @@ from ..._errors import (
     ProxyTimeoutError,
 )
 from ..._helpers import parse_proxy_url
+from ..._protocols import socks5
 from ..._protocols.errors import ReplyError
 from ..._types import ProxyType
 from ._connect import connect_tcp
@@ -28,7 +29,7 @@ DEFAULT_TIMEOUT = 60
 
 
 class AsyncioProxy:
-    def __init__(
+    def __init__(  # noqa: PLR0913, PLR0917
         self,
         proxy_type: ProxyType,
         host: str,
@@ -38,6 +39,7 @@ class AsyncioProxy:
         rdns: bool | None = None,  # noqa: FBT001
         forward: AsyncioProxy | None = None,
         loop: asyncio.AbstractEventLoop | None = None,
+        require_auth: bool = False,  # noqa: FBT001, FBT002
     ) -> None:
         if loop is None:
             loop = asyncio.get_event_loop()
@@ -51,6 +53,7 @@ class AsyncioProxy:
         self._username = username
         self._rdns = rdns
         self._forward = forward
+        self._require_auth = require_auth
 
         self._resolver = Resolver(loop=loop)
 
@@ -63,6 +66,13 @@ class AsyncioProxy:
     ) -> socket.socket:
         if timeout is None:
             timeout = DEFAULT_TIMEOUT
+
+        socks5.validate_auth_config(
+            self._proxy_type,
+            self._username,
+            self._password,
+            self._require_auth,
+        )
 
         local_addr = kwargs.get("local_addr")
 
@@ -112,6 +122,7 @@ class AsyncioProxy:
                 password=self._password,
                 rdns=self._rdns,
                 resolver=self._resolver,
+                require_auth=self._require_auth,
             )
             await connector.connect(
                 stream=stream,

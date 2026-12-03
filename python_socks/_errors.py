@@ -27,3 +27,10 @@ class ProxyError(ProxyException):
     ) -> None:
         super().__init__(message)
         self.error_code = error_code
+
+
+class ProxyConfigurationError(ProxyException, ValueError):
+    """Invalid proxy configuration, e.g. required credentials are missing."""
+
+    def __init__(self, message: Any) -> None:
+        super().__init__(message)
