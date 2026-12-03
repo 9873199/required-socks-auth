@@ -1,0 +1,10 @@
+........................................................................ [ 94%]
+....                                                                     [100%]
+============================== warnings summary ===============================
+tests/test_socks5_require_auth.py::test_plumbing_trio_v1
+tests/test_socks5_require_auth.py::test_plumbing_trio_v2
+  D:\hc\userFeedback\cache\midnight30-20261203-r1\preparation\12877\venv\Lib\site-packages\trio\_core\_wakeup_socketpair.py:59: RuntimeWarning: It looks like Trio's signal handling code might have collided with another library you're using. If you're running Trio in guest mode, then this might mean you should set host_uses_signal_set_wakeup_fd=True. Otherwise, file a bug on Trio and we'll help you figure out what's going on.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+76 passed, 5 deselected, 2 warnings in 1.78s
